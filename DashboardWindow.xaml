@@ -1,0 +1,408 @@
+<Window x:Class="PeriodTrackerWPF.DashboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Period Tracker Dashboard"
+        Height="900"
+        Width="1200"
+        WindowStartupLocation="CenterScreen"
+        Background="#FFF5F8"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <Style x:Key="PinkButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#E91E63"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#C2185B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#AD1457"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Top Bar -->
+        <Border Background="White" Height="70" VerticalAlignment="Top" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+            <Grid Margin="30,0">
+                <!-- Left: logo and title -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Orientation="Horizontal">
+                    <TextBlock Text="📅" FontSize="32" Margin="0,0,15,0" VerticalAlignment="Center"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Cycle Companion" FontSize="18" FontWeight="Bold" Foreground="#2C3E50"/>
+                        <TextBlock x:Name="WelcomeLabel" Text="Welcome back!" FontSize="12" Foreground="#999999"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Right: Buttons -->
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+                    <Button Content="🔔" Width="40" Height="40" FontSize="18" Background="Transparent" Foreground="#666666" Margin="0,0,10,0"/>
+                    <Button Content="✉️" Width="40" Height="40" FontSize="18" Background="Transparent" Foreground="#666666" Margin="0,0,10,0"/>
+                    <Button Content="👤" Width="40" Height="40" FontSize="18" Background="Transparent" Foreground="#666666" Margin="0,0,15,0"/>
+                    <Button Content="Profile" Width="80" Height="40" Click="OpenAccountSettings_Click" Style="{StaticResource PinkButtonStyle}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- PAGE 1: Period Settings -->
+        <StackPanel x:Name="SettingsPage" Margin="30,90,30,30" Visibility="Visible" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Border Background="White" CornerRadius="15" Padding="25" BorderBrush="#F0F0F0" BorderThickness="1" Width="500">
+                <StackPanel>
+                    <TextBlock Text="Period Settings" FontSize="18" FontWeight="Bold" Foreground="#2C3E50" Margin="0,0,0,20"/>
+
+                    <!-- last period start date -->
+                    <TextBlock Text="Last Period Start Date" FontSize="13" FontWeight="SemiBold" Foreground="#2C3E50" Margin="0,0,0,8"/>
+                    <TextBox x:Name="LastPeriodStartBox" Height="45" Padding="12" FontSize="13" Background="#FFF" BorderBrush="#D0D0D0" BorderThickness="2" Margin="0,0,0,20" VerticalContentAlignment="Center" Text="yyyy-mm-dd"/>
+
+                    <!-- cycle length -->
+                    <TextBlock Text="Cycle length in days" FontSize="13" FontWeight="SemiBold" Foreground="#2C3E50" Margin="0,0,0,8"/>
+                    <TextBox x:Name="CycleLengthBox" Height="45" Padding="12" FontSize="13" Background="#FFF" BorderBrush="#D0D0D0" BorderThickness="2" Margin="0,0,0,5" VerticalContentAlignment="Center" Text="28"/>
+                    <TextBlock Text="Typical range: 21-35 days" FontSize="11" Foreground="#999999" Margin="0,0,0,20"/>
+
+                    <!-- period length -->
+                    <TextBlock Text="Period Length in days" FontSize="13" FontWeight="SemiBold" Foreground="#2C3E50" Margin="0,0,0,8"/>
+                    <TextBox x:Name="PeriodLengthBox" Height="45" Padding="12" FontSize="13" Background="#FFF" BorderBrush="#D0D0D0" BorderThickness="2" Margin="0,0,0,5" VerticalContentAlignment="Center" Text="5"/>
+                    <TextBlock Text="Typical range: 2-8 days" FontSize="11" Foreground="#999999" Margin="0,0,0,25"/>
+
+                    <!-- save button -->
+                    <Button Content="Save settings" Height="45" Click="SaveSettingsButton_Click" Style="{StaticResource PinkButtonStyle}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- PAGE 2: Cycle Overview (Scrollable) -->
+        <StackPanel x:Name="OverviewPage" Margin="30,90,30,30" Visibility="Hidden">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Header with update button -->
+                    <Grid Margin="0,0,0,20">
+                        <TextBlock Text="Cycle Overview" FontSize="18" FontWeight="Bold" Foreground="#2C3E50"/>
+                        <Button Content="Update Cycle Settings" HorizontalAlignment="Right" Height="45" Padding="20,0" FontSize="13" Click="UpdateSettingsButton_Click" Style="{StaticResource PinkButtonStyle}"/>
+                    </Grid>
+
+                    <!-- stats grid -->
+                    <Grid Margin="0,0,0,25">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Days Until Next Period -->
+                        <Border Grid.Column="0" Background="#F9F9F9" CornerRadius="10" Padding="20" Margin="0,0,15,0" BorderBrush="#E0E0E0" BorderThickness="2">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="Days until next period" FontSize="13" Foreground="#999999" Margin="0,0,0,10" TextAlignment="Center"/>
+                                <TextBlock x:Name="DaysUntilLabel" Text="10" FontSize="48" FontWeight="Bold" Foreground="#E91E63" TextAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Right Column: Day and Phase -->
+                        <StackPanel Grid.Column="1">
+                            <!-- Day of Cycle -->
+                            <Border Background="#F9F9F9" CornerRadius="10" Padding="20" Margin="0,0,0,10" BorderBrush="#E0E0E0" BorderThickness="2">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="Day of cycle" FontSize="13" Foreground="#999999" Margin="0,0,0,10" TextAlignment="Center"/>
+                                    <TextBlock x:Name="DayOfCycleLabel" Text="19" FontSize="40" FontWeight="Bold" Foreground="#2C3E50" TextAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Current Phase -->
+                            <Border Background="#F9F9F9" CornerRadius="10" Padding="20" BorderBrush="#E0E0E0" BorderThickness="2">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="Current Phase" FontSize="13" Foreground="#999999" Margin="0,0,0,10" TextAlignment="Center"/>
+                                    <TextBlock x:Name="CurrentPhaseLabel" Text="Luteal" FontSize="18" FontWeight="Bold" Foreground="#9C27B0" TextAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Cycle progress bar -->
+                    <Border Background="White" CornerRadius="10" Padding="15" BorderBrush="#E0E0E0" BorderThickness="2" Margin="0,0,0,25">
+                        <StackPanel>
+                            <TextBlock Text="Cycle Progress" FontSize="13" FontWeight="SemiBold" Foreground="#2C3E50" Margin="0,0,0,12"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <ProgressBar Grid.Column="0" x:Name="CycleProgressBar" Height="14" Background="#FFE0E6" Foreground="#E91E63" Value="66" Margin="0,0,15,0"/>
+                                <TextBlock Grid.Column="1" x:Name="ProgressPercentLabel" Text="66%" FontSize="12" Foreground="#E91E63" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Action Buttons -->
+                    <Grid Margin="0,0,0,25">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0" Content="Calendar" Height="45" Click="OpenCalendar_Click" Style="{StaticResource PinkButtonStyle}" Margin="0,0,10,0"/>
+                        <Button Grid.Column="1" Content="Fun Fact" Height="45" Click="OpenFunFact_Click" Style="{StaticResource PinkButtonStyle}" Margin="5,0,5,0"/>
+                        <Button Grid.Column="2" Content="Recommendations" Height="45" Click="OpenRecommendations_Click" Style="{StaticResource PinkButtonStyle}" Margin="5,0,5,0"/>
+
+                        <!-- YOUR BUTTONS -->
+                        <Button Grid.Column="3" Content="Friends" Height="45" Click="OpenFriends_Click" Style="{StaticResource PinkButtonStyle}" Margin="5,0,5,0"/>
+                        <Button Grid.Column="4" Content="Daily Log" Height="45" Click="OpenDailyLog_Click" Style="{StaticResource PinkButtonStyle}" Margin="10,0,0,0"/>
+                    </Grid>
+
+                    <!-- Phase Details Section -->
+                    <Border Background="White" CornerRadius="15" Padding="20" BorderBrush="#F0F0F0" BorderThickness="1">
+                        <StackPanel>
+                            <!-- Phase Name and Subtitle -->
+                            <TextBlock x:Name="PhaseNameLabel" Text="Luteal" FontSize="24" FontWeight="Bold" Foreground="#9C27B0" Margin="0,0,0,5"/>
+                            <TextBlock x:Name="PhaseSubtitleLabel" Text="Inner Autumn" FontSize="14" Foreground="#999999" Margin="0,0,0,10"/>
+
+                            <!-- Phase Description -->
+                            <TextBlock x:Name="PhaseDescriptionLabel" Text="During the luteal phase, which is formed from a dominant follicle after ovulation, starts producing progesterone. Its level increases gradually during the phase and here you start experiencing the PMS symptoms. It may cause bloating, irritability, mood swings, fatigue, brain fog and cravings due to rising progesterone levels. This phase is ideal for stress relief and calming activities." FontSize="13" Foreground="#2C3E50" TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,20"/>
+
+                            <!-- Pregnancy Probability -->
+                            <Border Background="#F9F9F9" CornerRadius="10" Padding="20" BorderBrush="#E0E0E0" BorderThickness="2">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Pregnancy Probability" FontSize="12" FontWeight="SemiBold" Foreground="#2C3E50"/>
+                                        <TextBlock x:Name="PregnancyProbabilityLabel" Text="Low" FontSize="16" FontWeight="Bold" Foreground="#E91E63" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </StackPanel>
+
+        <!-- Modal Overlay -->
+        <Border x:Name="ModalOverlay" Background="#00000060" Visibility="Hidden" MouseDown="CloseModal_Click"/>
+
+        <!-- Calendar Modal -->
+        <Border x:Name="CalendarModal" Background="White" CornerRadius="15" Padding="20" VerticalAlignment="Center" HorizontalAlignment="Center" Width="500" Height="Auto" MaxHeight="700" Visibility="Hidden" BorderBrush="#E0E0E0" BorderThickness="2">
+            <StackPanel>
+                <Grid Margin="0,0,0,20">
+                    <TextBlock Text="Calendar" FontSize="18" FontWeight="Bold" Foreground="#2C3E50"/>
+                    <Button Grid.Column="0" Content="X" HorizontalAlignment="Right" Width="35" Height="35" Click="CloseModal_Click" Background="#FFE0E6" Foreground="#E91E63" FontSize="16"/>
+                </Grid>
+                <StackPanel x:Name="CalendarModalContent"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Fun Fact Modal -->
+        <Border x:Name="FunFactModal" Background="White" CornerRadius="15" Padding="20" VerticalAlignment="Center" HorizontalAlignment="Center" Width="500" Visibility="Hidden" BorderBrush="#E0E0E0" BorderThickness="2">
+            <StackPanel>
+                <Grid Margin="0,0,0,20">
+                    <TextBlock Text="Daily Fun Fact" FontSize="18" FontWeight="Bold" Foreground="#2C3E50"/>
+                    <Button Grid.Column="0" Content="X" HorizontalAlignment="Right" Width="35" Height="35" Click="CloseModal_Click" Background="#FFE0E6" Foreground="#E91E63" FontSize="16"/>
+                </Grid>
+                <TextBlock x:Name="ModalFunFactLabel" Text="Loading..." FontSize="14" Foreground="#2C3E50" TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,20"/>
+                <Button Content="Get Another Fact" Height="45" Click="LoadAnotherFact_Click" Style="{StaticResource PinkButtonStyle}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Recommendations Modal -->
+        <Border x:Name="RecommendationsModal" Background="White" CornerRadius="15" Padding="20" VerticalAlignment="Center" HorizontalAlignment="Center" Width="600" Height="Auto" MaxHeight="900" Visibility="Hidden" BorderBrush="#E0E0E0" BorderThickness="2">
+            <StackPanel>
+                <Grid Margin="0,0,0,20">
+                    <TextBlock x:Name="RecommendationsModalTitle" Text="Recommendations" FontSize="18" FontWeight="Bold" Foreground="#2C3E50"/>
+                    <Button Grid.Column="0" Content="X" HorizontalAlignment="Right" Width="35" Height="35" Click="CloseModal_Click" Background="#FFE0E6" Foreground="#E91E63" FontSize="16"/>
+                </Grid>
+                <StackPanel x:Name="RecommendationsModalContent"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Friends Modal -->
+        <Border x:Name="FriendsModal"
+        Background="White"
+        CornerRadius="15"
+        Padding="25"
+        VerticalAlignment="Center"
+        HorizontalAlignment="Center"
+        Width="450"
+        Visibility="Hidden"
+        BorderBrush="#E0E0E0"
+        BorderThickness="2">
+
+            <StackPanel>
+
+                <!-- Header -->
+                <Grid Margin="0,0,0,20">
+                    <TextBlock Text="Friends"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="#2C3E50"/>
+
+                    <Button Content="X"
+                    HorizontalAlignment="Right"
+                    Width="35"
+                    Height="35"
+                    Click="CloseModal_Click"
+                    Background="#FFE0E6"
+                    Foreground="#E91E63"/>
+                </Grid>
+
+                <!-- Label -->
+                <TextBlock Text="Add friend by email"
+                   FontSize="12"
+                   Foreground="#888"
+                   Margin="0,0,0,6"/>
+
+                <!-- Input + Button -->
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox x:Name="FriendEmailBox"
+                     Height="40"
+                     Padding="10"
+                     FontSize="13"
+                     BorderBrush="#D0D0D0"
+                     BorderThickness="2"
+                     VerticalContentAlignment="Center"/>
+
+                    <Button Grid.Column="1"
+                    Content="Add"
+                    Width="80"
+                    Margin="10,0,0,0"
+                    Style="{StaticResource PinkButtonStyle}"/>
+                </Grid>
+
+                <!-- Friends list -->
+                <TextBlock Text="Your friends"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Foreground="#2C3E50"
+                   Margin="0,0,0,10"/>
+
+                <Border Background="#FAFAFA"
+                CornerRadius="10"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1"
+                Padding="10">
+
+                    <ScrollViewer Height="200">
+                        <WrapPanel x:Name="FriendsList"/>
+                    </ScrollViewer>
+                </Border>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Daily Log Modal -->
+        <Border x:Name="DailyLogModal"
+        Background="White"
+        CornerRadius="18"
+        Padding="25"
+        VerticalAlignment="Center"
+        HorizontalAlignment="Center"
+        Width="520"
+        Visibility="Hidden"
+        BorderBrush="#EAEAEA"
+        BorderThickness="1">
+
+            <StackPanel>
+
+                <!-- Header -->
+                <Grid Margin="0,0,0,20">
+                    <StackPanel>
+                        <TextBlock Text="Daily Log"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="#2C3E50"/>
+                        <TextBlock Text="Track your mood and notes for today"
+                           FontSize="12"
+                           Foreground="#999"/>
+                    </StackPanel>
+
+                    <Button Content="✕"
+                    HorizontalAlignment="Right"
+                    Width="35"
+                    Height="35"
+                    Click="CloseModal_Click"
+                    Background="#FFE0E6"
+                    Foreground="#E91E63"
+                    FontWeight="Bold"/>
+                </Grid>
+
+                <!-- Mood Section -->
+                <Border Background="#FAFAFA"
+                CornerRadius="12"
+                Padding="15"
+                Margin="0,0,0,20"
+                BorderBrush="#EEEEEE"
+                BorderThickness="1">
+
+                    <StackPanel>
+                        <TextBlock Text="How are you feeling today?"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,10"/>
+
+                        <UniformGrid Columns="4">
+                            <Button Content="😊" FontSize="20" Height="50" Margin="5"/>
+                            <Button Content="😐" FontSize="20" Height="50" Margin="5"/>
+                            <Button Content="😣" FontSize="20" Height="50" Margin="5"/>
+                            <Button Content="😴" FontSize="20" Height="50" Margin="5"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Notes Section -->
+                <Border Background="#FAFAFA"
+                CornerRadius="12"
+                Padding="15"
+                Margin="0,0,0,20"
+                BorderBrush="#EEEEEE"
+                BorderThickness="1">
+
+                    <StackPanel>
+                        <TextBlock Text="Notes"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,10"/>
+
+                        <TextBox x:Name="DailyLogTextBox"
+                         Height="120"
+                         Padding="10"
+                         BorderBrush="#D0D0D0"
+                         BorderThickness="1"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Save Button -->
+                <Button Content="Save Entry"
+                Height="50"
+                Style="{StaticResource PinkButtonStyle}"/>
+
+            </StackPanel>
+        </Border>
+        <!-- ================================================== -->
+    </Grid>
+</Window>
